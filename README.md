@@ -4,10 +4,10 @@
 
 Four production-oriented AI tracks built around explicit contracts, leakage-aware validation, and reproducible evaluation gates:
 
-- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring (target RMSE <= 16.0 cycles).
-- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered retrieval and citation-grounded responses (target faithfulness >= 0.90).
-- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and anomaly scoring (target AUROC >= 0.97).
-- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoff filtering and deduplication with zero leakage failures.
+- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring (target RMSE <= 16.0 cycles; smoke baseline: 2.819 cycles).
+- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered retrieval and citation-grounded responses (target faithfulness >= 0.90; smoke baseline: 1.0).
+- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and anomaly scoring (target AUROC >= 0.97; smoke baseline: 0.005).
+- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoff filtering and deduplication (0 leakage failures; smoke baseline: 3 -> 1 deduped).
 
 ## Flowchart
 
@@ -17,12 +17,12 @@ flowchart LR
     S4 -. "Drift / Gate Fail" .-> S2
 ```
 
-## Datasets (Planned vs. Active)
+## Datasets
 
-| Track | Planned Benchmark | Local Path (Gitignored) | Current `baseline.json` Source |
+| Track | Benchmark | Local Path (Gitignored) | Active Baseline |
 | :--- | :--- | :--- | :--- |
 | `pdm` | NASA C-MAPSS FD001 | `evals/data/cmapss/train_FD001.txt` | `synthetic_cmapss_smoke` |
-| `rag` | 500-query golden Q&A + SOP docs | `evals/data/rag/golden_500.jsonl` | `smoke_sop_corpus` |
+| `rag` | 500-query golden Q&A + SOPs | `evals/data/rag/golden_500.jsonl` | `smoke_sop_corpus` |
 | `cv` | MVTec AD (surface subset) | `evals/data/mvtec_ad/` | `synthetic_surface_smoke` |
 | `sentiment` | Financial PhraseBank + PIT feeds | `evals/data/sentiment/financial_phrasebank.csv` | `synthetic_pit_smoke` |
 
