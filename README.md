@@ -3,10 +3,10 @@
 ## Project Description
 
 Four production-oriented AI tracks built around explicit contracts, leakage-aware validation, and reproducible evaluation gates:
-- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring (target RMSE <= 16.0 cycles; smoke baseline: 2.819 cycles).
-- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered retrieval and citation-grounded responses (target faithfulness >= 0.90; smoke baseline: 1.0).
-- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and anomaly scoring (target AUROC >= 0.97; smoke baseline: 0.005).
-- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoff filtering and deduplication (0 leakage failures; smoke baseline: 3 -> 1 deduped).
+- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring on C-MAPSS FD001.
+- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered hybrid retrieval and abstention-safe citations on a 500-query golden set.
+- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and ONNX anomaly scoring on MVTec AD.
+- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoffs and deduplication with Financial PhraseBank + PIT feeds.
 
 ## Lifecycle Flowchart
 
@@ -16,19 +16,10 @@ flowchart LR
     S4 -. Drift or Gate Fail .-> S2
 ```
 
-## Datasets
-
-| Track | Benchmark | Local Path (Gitignored) | Active Baseline |
-| :--- | :--- | :--- | :--- |
-| `pdm` | NASA C-MAPSS FD001 | `evals/data/cmapss/train_FD001.txt` | `synthetic_cmapss_smoke` |
-| `rag` | 500-query golden Q&A + SOPs | `evals/data/rag/golden_500.jsonl` | `smoke_sop_corpus` |
-| `cv` | MVTec AD (surface subset) | `evals/data/mvtec_ad/` | `synthetic_surface_smoke` |
-| `sentiment` | Financial PhraseBank + PIT feeds | `evals/data/sentiment/financial_phrasebank.csv` | `synthetic_pit_smoke` |
-
-## Elevator Pitches & Track Flows
+## Track Overviews & Elevator Pitches
 
 ### 1. Predictive Maintenance (`src/pdm`)
-> Unplanned equipment downtime turns minor sensor drift into multi-hour line stoppages. Enforces zero `unit_id` overlap, a 125-cycle RUL cap, and a **<= 16.0-cycle RMSE** gate.
+> Unplanned asset failures turn subtle sensor drift into multi-hour line stoppages. Consumes NASA C-MAPSS FD001 (`evals/data/cmapss/train_FD001.txt`, smoke fallback `synthetic_cmapss_smoke`) with zero unit_id overlap, a 125-cycle RUL cap, and a **<= 16.0-cycle RMSE** gate.
 
 ```mermaid
 flowchart LR
@@ -38,7 +29,7 @@ flowchart LR
 ```
 
 ### 2. Knowledge-Base RAG Agent (`src/rag`)
-> Enterprise assistants fail when they guess past permissions or fabricate citations. Combines ACL filtering, hybrid retrieval, reranking, and abstention (**>= 0.90 faithfulness**, **>= 0.85 Recall@5**).
+> Enterprise assistants fail when retrieval ignores permissions or fabricates citations. Pairs ACL filtering and hybrid RRF + reranking against SOPs and a 500-query golden set (`evals/data/rag/golden_500.jsonl`, smoke fallback `smoke_sop_corpus`), gating on **>= 0.90 faithfulness** and **>= 0.85 Recall@5**.
 
 ```mermaid
 flowchart LR
@@ -50,7 +41,7 @@ flowchart LR
 ```
 
 ### 3. CV Quality Control (`src/cv_qc`)
-> Line-side defect models degrade quickly under glare and uncalibrated rigs. Gates ONNX anomaly scoring behind OpenCV pre-flight checks (**>= 0.97 AUROC**, **>= 30 FPS**).
+> Line-side defect models degrade under glare and camera drift. Gates ONNX anomaly scoring behind OpenCV pre-flight checks on MVTec AD (`evals/data/mvtec_ad/`, smoke fallback `synthetic_surface_smoke`), targeting **>= 0.97 AUROC**, **>= 0.92 PRO**, and **>= 30 FPS**.
 
 ```mermaid
 flowchart LR
@@ -62,7 +53,7 @@ flowchart LR
 ```
 
 ### 4. Market Sentiment Analyzer (`src/sentiment`)
-> Sentiment signals look artificially strong when backtests peek at future filings or duplicate wires. Enforces `ingest_time <= decision_time` cutoffs and deduplication (**0 leakage failures**, **Macro-F1 >= 0.84**, **Rank-IC >= 0.03**).
+> Backtests overstate signal when future filings leak or syndicated wires duplicate. Enforces ingest_time <= decision_time cutoffs and deduplication with Financial PhraseBank + PIT feeds (`evals/data/sentiment/financial_phrasebank.csv`, smoke fallback `synthetic_pit_smoke`), requiring **0 leakage failures**, **Macro-F1 >= 0.84**, and **Rank-IC >= 0.03**.
 
 ```mermaid
 flowchart LR
