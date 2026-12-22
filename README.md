@@ -67,3 +67,40 @@ flowchart LR
 ```zsh
 .venv/bin/pytest tests/ && .venv/bin/python evals/run_eval.py --track all --baseline-out evals/reports/baseline.json
 ```
+
+## Plain-Language Track Specs
+
+### 1. Predictive Maintenance (`src/pdm`)
+- **Goal:** Guess how many work cycles a machine has left before it breaks down so teams can service it early.
+- **Problem:** Random row splits let one machine's history leak across train and test sets, and uncapped early cycles distort training.
+- **Data & Fields Used:** `unit_id`, `cycle`, `op_1..op_3`, and `s_1..s_21` from C-MAPSS FD001 (or `synthetic_cmapss_smoke` fallback), with remaining life capped at `125` cycles.
+- **How It's Tested & Modeled:** Verifies zero `unit_id` overlap across splits, then compares XGBoost and Bi-LSTM.
+- **Pass Bar:** RMSE <= `16.0` cycles, labeled by dataset mode in `evals/reports/baseline.json`.
+
+### 2. Knowledge-Base RAG Agent (`src/rag`)
+- **Goal:** Answer questions from internal docs with citations, and abstain instead of guessing when authorized evidence is missing.
+- **Problem:** Standard retrievers can leak restricted docs across teams or invent sources when context is incomplete.
+- **Data & Fields Used:** `query`, `tenant_id` / `user_role`, `doc_id`, `chunk_text`, and `citations` from `golden_500.jsonl` (or `smoke_sop_corpus` fallback).
+- **How It's Tested & Modeled:** Tests access-rule blocking and abstention on missing evidence, using hybrid search plus reranking.
+- **Pass Bar:** Faithfulness >= `0.90`, Recall@5 >= `0.85`, and zero permission leaks.
+
+### 3. CV Quality Control (`src/cv_qc`)
+- **Goal:** Catch surface defects quickly while setting aside bad camera shots before scoring.
+- **Problem:** Glare, blur, bad lighting, or shifted cameras cause false alarms or missed defects.
+- **Data & Fields Used:** Part images from MVTec AD (or `synthetic_surface_smoke` fallback) plus sharpness, brightness, and framing checks.
+- **How It's Tested & Modeled:** Verifies blurry or misframed shots are quarantined before ONNX Runtime anomaly/defect scoring.
+- **Pass Bar:** AUROC >= `0.97`, PRO >= `0.92`, and >= `30` FPS with pre-flight checks active.
+
+### 4. Market Sentiment Analyzer (`src/sentiment`)
+- **Goal:** Turn financial text into clean sentiment signals without peeking into the future.
+- **Problem:** Backtests look inflated if future filings leak in or reprinted wire stories are counted twice.
+- **Data & Fields Used:** Headlines/text, `ingest_time`, `decision_time`, and duplicate fingerprints from Financial PhraseBank + PIT feeds (or `synthetic_pit_smoke` fallback).
+- **How It's Tested & Modeled:** Injects late and duplicate items to confirm they are dropped before FinBERT scoring.
+- **Pass Bar:** Zero leakage failures, Macro-F1 >= `0.84`, and Rank-IC >= `0.03`.
+
+| Track | Main Risk | Main Safeguard | Model Type | Pass Bar |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/pdm` | Same machine in train & test | Group by `unit_id`, cap RUL at `125` | XGBoost / Bi-LSTM | RMSE <= 16.0 |
+| `src/rag` | Seeing unauthorized docs | Access filter + abstain rule | Hybrid search + rerank | Faithfulness >= 0.90 |
+| `src/cv_qc` | Bad camera frames | Pre-flight blur/light check | OpenCV + ONNX Runtime | AUROC >= 0.97, >= 30 FPS |
+| `src/sentiment` | Future news & duplicates | Time cutoff + dedup | FinBERT + dedup | 0 leaks, F1 >= 0.84 |
