@@ -2,11 +2,14 @@
 
 ## Project Description
 
-Four production-oriented AI tracks built around explicit contracts, leakage-aware validation, and reproducible evaluation gates:
-- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring on C-MAPSS FD001.
-- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered hybrid retrieval and abstention-safe citations on a 500-query golden set.
-- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and ONNX anomaly scoring on MVTec AD.
-- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoffs and deduplication with Financial PhraseBank + PIT feeds.
+This repository is a four-track AI engineering portfolio that shows how to build machine learning systems that stay reliable after deployment. Instead of stopping at notebook accuracy, each track pairs a realistic workflow with data-leakage checks, permission or timing rules, and automated pass/fail gates so a reviewer can verify how the system behaves before trusting its output.
+
+- **Predictive Maintenance (`src/pdm`):** Predicts when industrial machines will need servicing from sensor history, keeping each machine's records grouped together so training never leaks future wear into evaluation.
+- **Knowledge-Base RAG Agent (`src/rag`):** Answers questions from company documents while respecting access permissions, citing sources, and abstaining when no authorized answer exists.
+- **CV Quality Control (`src/cv_qc`):** Inspects products for surface defects using camera-health checks first so blurry, overexposed, or misframed images are quarantined instead of misclassified.
+- **Market Sentiment Analyzer (`src/sentiment`):** Scores financial text and news deduplicated by publication time so backtests cannot peek at later filings or double-count wire reprints.
+
+Everything runs locally with a single test-and-evaluation command using small synthetic fixtures by default (`evals/reports/baseline.json`), and can point at external benchmark datasets under `evals/data/` when you want full-scale numbers.
 
 ## Lifecycle Flowchart
 
