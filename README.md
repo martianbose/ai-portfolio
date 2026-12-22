@@ -17,14 +17,14 @@ flowchart LR
     S4 -. "Drift / Gate Fail" .-> S2
 ```
 
-## Contents
+## Datasets (Planned vs. Active)
 
-| Path | Purpose |
-| :--- | :--- |
-| `src/` | Track pipelines (`pdm`, `rag`, `cv_qc`, `sentiment`) |
-| `evals/run_eval.py` | Offline gate runner writing `evals/reports/baseline.json` |
-| `tests/` | Contract and leakage pytest suites |
-| `.github/workflows/ci.yml` | Automated CI on `main` pushes and PRs |
+| Track | Planned Benchmark | Local Path (Gitignored) | Current `baseline.json` Source |
+| :--- | :--- | :--- | :--- |
+| `pdm` | NASA C-MAPSS FD001 | `evals/data/cmapss/train_FD001.txt` | `synthetic_cmapss_smoke` |
+| `rag` | 500-query golden Q&A + SOP docs | `evals/data/rag/golden_500.jsonl` | `smoke_sop_corpus` |
+| `cv` | MVTec AD (surface subset) | `evals/data/mvtec_ad/` | `synthetic_surface_smoke` |
+| `sentiment` | Financial PhraseBank + PIT feeds | `evals/data/sentiment/financial_phrasebank.csv` | `synthetic_pit_smoke` |
 
 ## Repro
 
