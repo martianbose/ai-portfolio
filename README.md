@@ -1,8 +1,15 @@
-# AI Portfolio: 4 End-to-End Production Architectures
+# AI Portfolio
 
-Four production AI tracks structured around a **5-State Lifecycle** (*Initiation -> Planning -> Execution -> Monitoring -> Delivery*): Predictive Maintenance (`src/pdm`), Knowledge-Base RAG (`src/rag`), CV Quality Control (`src/cv_qc`), and Market Sentiment (`src/sentiment`).
+## Project Description
 
-## Lifecycle Flowchart
+Four production-oriented AI tracks built around explicit contracts, leakage-aware validation, and reproducible evaluation gates:
+
+- **Predictive Maintenance (`src/pdm`):** Asset-grouped splits and RUL scoring (target RMSE <= 16.0 cycles).
+- **Knowledge-Base RAG Agent (`src/rag`):** ACL-filtered retrieval and citation-grounded responses (target faithfulness >= 0.90).
+- **CV Quality Control (`src/cv_qc`):** OpenCV pre-flight checks and anomaly scoring (target AUROC >= 0.97).
+- **Market Sentiment Analyzer (`src/sentiment`):** Point-in-time cutoff filtering and deduplication with zero leakage failures.
+
+## Flowchart
 
 ```mermaid
 flowchart LR
@@ -12,12 +19,12 @@ flowchart LR
 
 ## Contents
 
-| Track | Contract / Focus | Gate |
-| :--- | :--- | :--- |
-| `src/pdm` | Asset-grouped splits & RUL | RMSE <= 16.0 cycles |
-| `src/rag` | ACL filtering & citations | Faithfulness >= 0.90 |
-| `src/cv_qc` | OpenCV preflight & anomaly score | AUROC >= 0.97 |
-| `src/sentiment` | Point-in-time cutoffs & dedupe | 0 leakage failures |
+| Path | Purpose |
+| :--- | :--- |
+| `src/` | Track pipelines (`pdm`, `rag`, `cv_qc`, `sentiment`) |
+| `evals/run_eval.py` | Offline gate runner writing `evals/reports/baseline.json` |
+| `tests/` | Contract and leakage pytest suites |
+| `.github/workflows/ci.yml` | Automated CI on `main` pushes and PRs |
 
 ## Repro
 
